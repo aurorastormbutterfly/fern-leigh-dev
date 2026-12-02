@@ -1,86 +1,99 @@
 # Fern Leigh Dev Portfolio
 
-This is the repository for my personal portfolio website, built with Next.js, React, and TypeScript. The site showcases my projects, experience, and my approach to software development.
+This is the repository for my personal portfolio website, built with Next.js (App Router), React, and TypeScript. The site showcases my projects, experience, and approach to software development and quality assurance.
 
 ## Overview
 
-This portfolio is a reflection of my skills and values as a software engineer. This site is not static; it is actively maintained to reflect my latest work and engineering practices. The primary goal is to provide a clear and engaging overview of my work, with a focus on quality, accessibility, and user experience.
+This portfolio is a reflection of my skills and values as a software engineer. It is actively maintained to reflect my latest work and engineering practices, with a strong focus on quality, accessibility, and user experience.
 
 The live site can be found at [https://www.fern-leigh.dev](https://www.fern-leigh.dev).
 
 ## Getting Started
 
-To get a local copy up and running, follow these simple steps.
+To get a local copy up and running, follow these steps.
 
 ### Prerequisites
 
-- Node.js (v20 or later)
-- yarn
+- Node.js (`>=24.12.0`)
+- Yarn
 
 ### Installation
 
-1.  Clone the repo
-    ```sh
-    git clone https://github.com/your_username/your_repository.git
-    ```
-2.  Install YARN packages
-    ```sh
-    yarn install
-    ```
-3.  Set up your environment variables. You will need to create a `.env.local` file in the root of the project and add your Firebase credentials. You can get these from your Firebase project settings.
-    ```
-    GOOGLE_APPLICATION_CREDENTIALS=<path to your service account json>
-    ```
-4.  Run the development server
-    ```sh
-    yarn dev
-    ```
-    Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Clone the repo:
+   ```sh
+   git clone https://github.com/aurorastormbutterfly/fern-leigh-dev.git
+   ```
+2. Install dependencies:
+   ```sh
+   yarn install
+   ```
+3. Set up your environment variables by creating a `.env.local` file in the root of the project with your Firebase service account credentials:
+   ```
+   GOOGLE_APPLICATION_CREDENTIALS=<path to your service account json>
+   ```
+4. Run the development server:
+   ```sh
+   yarn dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser to see the result.
+
+5. *(Optional)* To run the Playwright E2E tests locally, install the Playwright browsers first:
+   ```sh
+   yarn playwright install
+   yarn test:e2e
+   ```
 
 ## Pages and Features
 
+### Home Page
+
+An overview of my background, core expertise, and links to the Engineering Lab, LinkedIn, and GitHub in a responsive bento grid layout.
+
 ### About Page
 
-The about page gives a glimpse into my professional ethos and personal interests. It features:
+Gives a glimpse into my professional ethos and personal interests, featuring:
 
--   **Flip Cards:** Interactive cards built with React that flip on click or keypress. This component is designed with accessibility in mind, supporting keyboard navigation and respecting `prefers-reduced-motion`. The state of the card (flipped or not) is managed using React's `useState` hook.
--   **Fern Animations:** The fern illustrations that frame the cards are not just decorative but are part of the component, creating a cohesive and branded feel.
+- **Flip Cards:** Interactive cards that flip on click or keypress, supporting keyboard navigation and respecting `prefers-reduced-motion`.
+- **Fern Illustrations:** Branded fern graphics integrated into the card components.
 
-### Portfolio Page
+### Professional Experience Page
 
-This page showcases my projects.
+An interactive timeline of career roles with expandable experience cards and a downloadable CV.
 
--   **Dynamic Project Loading:** The project data is fetched from a Firestore database. This is done on the server-side using `getStaticProps` in Next.js, which means the data is fetched at build time. This approach allows for fast page loads and SEO benefits, while still allowing for dynamic content updates without a full redeploy.
+### Portfolio Page (Engineering Lab)
+
+Showcases personal and learning projects:
+
+- **Firestore-Backed Projects:** Project data is fetched on the server from Cloud Firestore using `firebase-admin` inside a Next.js App Router Server Component (`src/app/portfolio/page.tsx`) and statically prerendered at build time for fast page loads and SEO.
 
 ## Accessibility
 
-Accessibility is a core principle of this project. I've taken the following steps to ensure the site is usable by as many people as possible:
+Accessibility is a core principle of this project:
 
--   **Semantic HTML:** Using HTML5 elements like `<main>`, `<header>`, and `<nav>` to give structure to the page.
--   **Keyboard Navigation:** All interactive elements, including the flip cards and navigation, are fully accessible via keyboard.
--   **Reduced Motion:** Animations are disabled for users who have `prefers-reduced-motion` enabled in their system settings. This is handled in the `FlipCard` component with a `useEffect` hook that listens for changes in the media query.
--   **ARIA Attributes:** Using `aria-live`, `aria-hidden`, and `role` attributes to provide additional context to screen readers.
--   **Alt Text:** All images have descriptive alt text.
+- **Semantic HTML:** Uses landmark elements like `<main>`, `<header>`, and `<nav>` to structure pages clearly.
+- **Keyboard Navigation:** All interactive elements, including flip cards, expandable cards, theme toggle, and navigation, are fully operable via keyboard.
+- **Reduced Motion:** Respects `prefers-reduced-motion` for animations and transitions.
+- **ARIA Attributes:** Uses appropriate ARIA attributes and roles for screen reader context.
+- **Alt Text:** All images include descriptive alt text.
+- **Automated A11y Checks:** Every page is scanned with `@axe-core/playwright` during E2E runs in CI.
 
 ## CI/CD Pipeline
 
-The project uses GitHub Actions for continuous integration and continuous deployment. The pipeline is defined in `.github/workflows/CI.yml` and includes the following steps:
+The project uses GitHub Actions (`.github/workflows/CI.yml`) and Firebase App Hosting:
 
-1.  **Trigger:** The workflow is triggered on push or pull request to the `staging` and `main` branches.
-2.  **Testing:** It runs both unit tests (Jest) and end-to-end tests (Playwright). The build is blocked if any of these tests fail.
-3.  **Firebase Credentials:** It uses a secret to set up Firebase credentials for the tests that interact with Firestore.
-4.  **Promotion to Production:** On a successful push to `staging`, the changes are deployed to a staging environment for review. Once they have been verified, they can be manually promoted to the `main` branch for production deployment.
+1. **Trigger:** Runs on push or pull request to `staging` and `main`.
+2. **Testing:** Runs unit tests (Jest) and cross-browser E2E + accessibility tests (Playwright across Chromium, Firefox, WebKit, Mobile Chrome, and Mobile Safari).
+3. **Firebase Credentials:** Injects the Firebase service account from GitHub Secrets so E2E tests can render Firestore-backed pages.
+4. **Promotion to Production:** Pushing to `staging` deploys to the Firebase App Hosting staging backend for preview. Once CI passes, the `Promote to Production` job waits for manual approval, then pushes `staging` to `main` to trigger the production Firebase App Hosting rollout.
 
-I have two environments set up in Firebase: `staging` and `production`. This allows for a safe workflow where changes can be tested in a production-like environment before being released to users.
+Both the `staging` and `production` Firebase App Hosting backends live in the same Firebase project and share the Cloud Firestore database.
 
 ## Testing Strategy
 
-A comprehensive testing strategy is in place to ensure code quality and prevent regressions.
-
--   **Unit Tests:** Written with Jest and React Testing Library. These tests cover individual components and functions, ensuring they behave as expected in isolation. The focus is on testing the component's public API and behavior from a user's perspective.
--   **End-to-End Tests:** Written with Playwright. These tests simulate user journeys across the application, from the home page to the portfolio and about pages. They verify that the application works as a whole and that the integration between the frontend and the backend (Firebase) is functioning correctly.
--   **Test Cases:** I've determined what to test based on the application's critical paths and user flows. For example, the E2E tests cover navigating between pages and interacting with the flip cards and project links. Unit tests focus on the logic within each component, such as the state changes in the `FlipCard`.
+- **Unit Tests (`yarn test`):** Written with Jest and React Testing Library, covering individual components and pages in isolation.
+- **End-to-End Tests (`yarn test:e2e`):** Written with Playwright using Page Object Models (`src/__tests__/e2e/poms/`), verifying navigation, interactive components, links, buttons, and axe-core accessibility across desktop and mobile viewports.
 
 ## Environment Variables
 
-The site is currently undergoing a redesign. To control the visibility of the new design, I'm using an environment variable `SHOW_PLACEHOLDER`. When set to `true`, a placeholder page is shown instead of the main application. This is handled in the `RootLayout` component. This allows me to deploy the new infrastructure and codebase while still showing the old site to users.
+- `GOOGLE_APPLICATION_CREDENTIALS`: Path to the Firebase Admin service account JSON file used to query Firestore.
+- `SHOW_PLACEHOLDER`: Optional feature flag checked in `RootLayout` (`src/app/layout.tsx`). When set to `"true"`, displays a placeholder page instead of the main site.
