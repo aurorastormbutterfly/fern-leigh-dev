@@ -16,7 +16,7 @@ export const verifyAllLinks = async (page: Page) => {
     const status = response.status();
 
     const isSuccessful = response.ok();
-    const isBotBlocked = status === 403 || status === 999;
+    const isBotBlocked = status === 403 || status === 429 || status === 999;
 
     expect(
       isSuccessful || isBotBlocked,
